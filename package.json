@@ -1,0 +1,53 @@
+{
+  "name": "open-fold-studio",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "main": "electron/main.cjs",
+  "description": "开源折幕终结者 · 三维折幕设计、视频展开与透视制图",
+  "author": "开源折幕终结者",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "test": "node --test tests/*.test.js",
+    "test:preview-lines": "electron tests/preview-outline.render.cjs",
+    "test:video-export": "electron tests/video-export.cjs",
+    "test:startup": "electron tests/app-startup.cjs",
+    "test:reference-export": "electron tests/reference-export.render.cjs",
+    "preview": "vite preview --host 127.0.0.1",
+    "desktop": "npm run build && electron .",
+    "pack": "npm run build && install-electron && electron-builder --win --dir",
+    "pack:portable": "npm run pack && node build/portable.cjs",
+    "test:workbench": "electron tests/workbench.cjs"
+  },
+  "build": {
+    "appId": "studio.openfold.desktop",
+    "productName": "开源折幕终结者",
+    "directories": {
+      "output": "delivery"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "package.json"
+    ],
+    "extraFiles": ["LICENSE", "THIRD-PARTY-NOTICES.txt"],
+    "win": {
+      "signAndEditExecutable": false,
+      "target": "dir",
+      "icon": "build/icon.ico"
+    },
+    "electronDist": "node_modules/electron/dist",
+    "afterPack": "build/metadata.cjs"
+  },
+  "dependencies": {
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "electron": "^45.4.1",
+    "electron-builder": "^26.18.0",
+    "resedit": "1.7.2",
+    "vite": "^7.1.7"
+  }
+}

@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {validateProject} from '../src/project.js';
+import {calculateLayout,faceKeys,rectKeys} from '../src/projection.js';
+const defaults={width:7,depth:5,wallHeight:4,left:true,front:true,right:true,back:false,ceiling:false,floor:true,outputWidth:7680,outputHeight:4066,fov:180,cropLeft:0,cropRight:0,cropTop:0,cropBottom:0};
+test('Default unfolded panel layout matches measured proportions',()=>{const layout=calculateLayout(defaults);assert.equal(layout.aspect,17/9);assert.equal(layout.rects.left[2],5/17);assert.equal(layout.rects.front[0],5/17);assert.equal(layout.rects.front[2],12/17);assert.equal(layout.rects.floor[3],1);});
+test('All panel combinations remain finite and inside output bounds',()=>{for(let mask=0;mask<64;mask++){const s={...defaults};faceKeys.forEach((k,i)=>s[k]=Boolean(mask&(1<<i)));const layout=calculateLayout(s);assert(Number.isFinite(layout.aspect)&&layout.aspect>0);for(const rect of Object.values(layout.rects)){rect.forEach(n=>assert(n>=0&&n<=1));assert(rect[0]<=rect[2]);assert(rect[1]<=rect[3]);}}});
+test('Invalid project does not partially mutate existing settings',()=>{const saved=structuredClone(defaults);assert.throws(()=>validateProject({settings:{width:12,outputHeight:-1}},defaults,rectKeys));assert.deepEqual(defaults,saved);});
+test('Project validation rejects reversed and oversized output regions',()=>{for(const value of ['0.8, 0, 0.2, 1','0, 0, 2, 1','0, 0, NaN, 1'])assert.throws(()=>validateProject({settings:{LeftRect:value}},defaults,rectKeys));});
+test('Malformed dimensions, crop and property types are rejected',()=>{for(const data of [{width:0},{outputWidth:4097},{floor:'true'},{fov:999},{cropLeft:60,cropRight:50}])assert.throws(()=>validateProject({settings:data},defaults,rectKeys));});
+test('Valid project keeps boolean values and the overview tab',()=>{const data=validateProject({version:2,settings:{left:false,width:9,tab:'unified',LeftRect:'0,0,0.25,0.5'}},defaults,rectKeys);assert.equal(data.left,false);assert.equal(data.width,9);assert.equal(data.tab,'unified');assert.equal(data.LeftRect,'0, 0, 0.25, 0.5');});

@@ -1,0 +1,106 @@
+dialog {
+  width: 428px;
+  padding: 0;
+  max-height: calc(100dvh - 32px);
+  max-width: calc(100vw - 32px);
+  overflow: auto;
+  border-radius: 12px;
+  color: var(--text);
+  background: var(--panel);
+}
+dialog::backdrop {
+  background: #05080db3;
+}
+dialog header,
+dialog footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 19px;
+  border-bottom: 1px solid var(--line);
+  font-weight: 600;
+  font-size: 15px;
+}
+dialog header button {
+  font-size: 20px;
+  color: var(--muted);
+  padding: 0;
+  width: 30px;
+  height: 30px;
+}
+.dialog-body {
+  padding: 16px 21px;
+}
+.dialog-body label {
+  display: grid;
+  grid-template-columns: 1fr 55%;
+  gap: 14px;
+  align-items: center;
+  color: #d4deeb;
+}
+.dialog-body label + label {
+  margin-top: 10px;
+}
+dialog input,
+dialog select {
+  width: 100%;
+  height: 34px;
+}
+dialog footer {
+  border: 0;
+  border-top: 1px solid var(--line);
+  justify-content: flex-end;
+  gap: 9px;
+}
+dialog footer button {
+  font-size: 13px;
+  font-weight: 400;
+  padding: 0 18px;
+  height: 34px;
+}
+.dialog-note,
+#export-source,
+#about-dialog p {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.7;
+  margin: 13px 0 0;
+}
+#export-source {
+  margin: 0 0 15px;
+  color: var(--accent);
+  overflow-wrap: anywhere;
+}
+#reference-size {
+  color: var(--accent);
+}
+dialog [role='alert'] {
+  color: #ffadaa;
+  margin: 8px 0 0;
+  overflow-wrap: anywhere;
+}
+dialog [role='alert']:empty {
+  display: none;
+}
+dialog progress {
+  accent-color: var(--accent);
+  width: 100%;
+}
+#cancel-export {
+  background: #36404c;
+}
+#about-dialog strong {
+  font-size: 18px;
+}
+@media (max-height: 660px) {
+  dialog header,
+  dialog footer {
+    padding-block: 9px;
+  }
+  .dialog-body {
+    padding-block: 12px;
+  }
+  .dialog-body label + label {
+    margin-top: 7px;
+  }
+}

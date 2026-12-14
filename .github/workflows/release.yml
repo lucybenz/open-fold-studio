@@ -1,0 +1,40 @@
+name: Windows release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  portable:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Check version
+        run: |
+          $version = ((Get-Content package.json -Raw -Encoding utf8 | ConvertFrom-Json).version.Split('.')[0..1] -join '.')
+          if ($env:GITHUB_REF_NAME -ne "v$version") { throw 'Version tag must match the product version' }
+          "FOLD_VERSION=$version" >> $env:GITHUB_ENV
+      - run: npm ci
+      - run: npm test
+      - run: npm run pack:portable
+      - name: Prepare Windows download
+        run: |
+          $exe = "Open-Fold-Studio-$env:FOLD_VERSION-win-x64.exe"
+          Copy-Item -LiteralPath "delivery/portable/开源折幕终结者-$env:FOLD_VERSION.exe" -Destination $exe
+          $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $exe).Hash.ToLowerInvariant()
+          "$hash  $exe" | Set-Content SHA256SUMS.txt -Encoding ascii
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create $env:GITHUB_REF_NAME --verify-tag --title "开源折幕终结者 $env:FOLD_VERSION" --notes-file "docs/$env:GITHUB_REF_NAME.md" "Open-Fold-Studio-$env:FOLD_VERSION-win-x64.exe" SHA256SUMS.txt
